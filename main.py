@@ -24,6 +24,12 @@ def main() -> int:
     if not source.is_file():
         raise SystemExit(f"error: entry text missing: {source}")
 
+    # The bounty takes a single line: refuse to copy a multi-line
+    # entry instead of silently submitting one that cannot win.
+    lines = source.read_bytes().splitlines()
+    if len(lines) != 1:
+        raise SystemExit(f"error: entry must be exactly one line, found {len(lines)}")
+
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, target)
 
